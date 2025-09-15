@@ -1,6 +1,6 @@
-import { useState, } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from 'axios';
+import { loginUser } from "../api/AuthApi.js"; // <-- importamos la API
 
 function Login() {
     const [username, setUsername] = useState('');
@@ -10,24 +10,17 @@ function Login() {
     const handleLogin = async (e) => {
         e.preventDefault();
 
-        const data = {
-            username: username,
-            password: password
-        };
         try {
-            const response = await axios.post('http://localhost:3000/auth/login', data);
-            const res = response.data;
+            const res = await loginUser(username, password);
 
             if (res.message.endsWith('exitoso')) {
-                localStorage.setItem('datosLogin', JSON.stringify({
-                    token: res.token
-                }));
+                localStorage.setItem('datosLogin', JSON.stringify({ token: res.token }));
                 setTimeout(() => {
                     navigate('/Dashboard');
                 }, 1000);
             };
         } catch (error) {
-            console.log('Error al loguear al usuario', error);
+            console.log('Error al loguear al usuario', error.response?.data || error.message);
         }
     };
 
@@ -38,13 +31,13 @@ function Login() {
                     placeholder="Usuario"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                ></input>
+                />
                 <input
                     placeholder="Contraseña"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                ></input>
+                />
                 <button type="submit">Ingresar</button>
             </div>
         </form>
